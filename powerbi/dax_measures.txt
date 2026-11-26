@@ -1,0 +1,142 @@
+=============================================================================
+HCLTech Career Shaper - Final Academic Project Submission
+Project No: 10 - Employee Attrition & Workforce Retention Analysis
+Student Name: Sanghmitra Shakya | Roll Number: 2500321540160
+Class & Branch: B.Tech CSE (Data Science) - Section C
+Academic Level: 2nd-Year B.Tech | Institution: HCLTech Career Shaper LMS
+File: powerbi/dax_measures.txt
+=============================================================================
+
+This file contains all DAX (Data Analysis Expressions) formulas required to build 
+the "EMPLOYEE ATTRITION ANALYSIS" Power BI Dashboard.
+
+These formulas are designed for the cleaned dataset table: 'EMPLOYEE_ATTRITION' 
+(imported from dataset/employee_attrition_cleaned.csv).
+
+
+-----------------------------------------------------------------------------
+1. FIVE CORE KPI CARD MEASURES (Executive Summary Banner)
+-----------------------------------------------------------------------------
+
+-- KPI 1: Total Employees (Benchmark Workforce Headcount)
+Total Employees = 
+COUNTROWS('EMPLOYEE_ATTRITION')
+
+-- KPI 2: Active Employees (Retained Talent)
+Active Employees = 
+CALCULATE(
+    COUNTROWS('EMPLOYEE_ATTRITION'),
+    'EMPLOYEE_ATTRITION'[Attrition] = "No"
+)
+
+-- KPI 3: Employees Who Left (Voluntary Departures)
+Employees Who Left = 
+CALCULATE(
+    COUNTROWS('EMPLOYEE_ATTRITION'),
+    'EMPLOYEE_ATTRITION'[Attrition] = "Yes"
+)
+
+-- KPI 4: Overall Attrition Rate (%)
+Overall Attrition Rate % = 
+DIVIDE([Employees Who Left], [Total Employees], 0) * 100
+
+-- KPI 5: Average Employee Age
+Average Employee Age = 
+ROUND(AVERAGE('EMPLOYEE_ATTRITION'[Age]), 1)
+
+
+-----------------------------------------------------------------------------
+2. COMPLEMENTARY RETENTION & REMUNERATION METRICS
+-----------------------------------------------------------------------------
+
+-- Metric 6: Overall Retention Rate (%)
+Retention Rate % = 
+100 - [Overall Attrition Rate %]
+
+-- Metric 7: Average Monthly Remuneration
+Average Monthly Salary = 
+AVERAGE('EMPLOYEE_ATTRITION'[MonthlyIncome])
+
+-- Metric 8: Average Service Tenure (Years at Company)
+Average Years at Company = 
+AVERAGE('EMPLOYEE_ATTRITION'[YearsAtCompany])
+
+
+-----------------------------------------------------------------------------
+3. CONDITIONAL & SEGMENTED RISK MEASURES (Drilldowns & High-Flight Cohorts)
+-----------------------------------------------------------------------------
+
+-- OverTime Attrition Rate % (Burnout Multiplier)
+OverTime Attrition Rate % = 
+CALCULATE(
+    [Overall Attrition Rate %],
+    'EMPLOYEE_ATTRITION'[OverTime] = "Yes"
+)
+
+-- Non-OverTime Attrition Rate % (Baseline Comparison)
+Non-OverTime Attrition Rate % = 
+CALCULATE(
+    [Overall Attrition Rate %],
+    'EMPLOYEE_ATTRITION'[OverTime] = "No"
+)
+
+-- Early Career Flight Window Risk (0-2 Years Tenure)
+Early Career Attrition Rate % = 
+CALCULATE(
+    [Overall Attrition Rate %],
+    'EMPLOYEE_ATTRITION'[TenureBand] = "0-2 Years"
+)
+
+-- Compensation Floor Flight Risk (<$3,500/Month)
+Low Salary Attrition Rate % = 
+CALCULATE(
+    [Overall Attrition Rate %],
+    'EMPLOYEE_ATTRITION'[SalaryBand] = "Low (<3.5k)"
+)
+
+-- Dynamic Health Status Indicator
+Attrition Status Indicator = 
+VAR Rate = [Overall Attrition Rate %]
+RETURN
+    SWITCH(
+        TRUE(),
+        Rate >= 20.0, "CRITICAL FLIGHT RISK (RED)",
+        Rate >= 15.0, "ELEVATED CONCERN (AMBER)",
+        "STABLE & HEALTHY (GREEN)"
+    )
+
+
+-----------------------------------------------------------------------------
+4. STEP-BY-STEP POWER BI SETUP INSTRUCTIONS
+-----------------------------------------------------------------------------
+Step 1: Open Power BI Desktop (Windows).
+Step 2: Click 'Get Data' -> 'Text/CSV' -> Select 'dataset/employee_attrition_cleaned.csv'.
+Step 3: Click 'Load'. Rename table to 'EMPLOYEE_ATTRITION'.
+Step 4: Create a Dedicated Measures Table:
+        - In Home tab, click 'Enter Data'.
+        - Name table: '_Measures' -> Click 'Load'.
+Step 5: Right-click '_Measures' -> Select 'New Measure' -> Copy and paste each DAX formula above.
+Step 6: Build the 5 Executive KPI Cards along the top row:
+        - Card 1: [Total Employees] (Format: #,##0 -> Output: 1,470)
+        - Card 2: [Active Employees] (Format: #,##0 -> Output: 1,233)
+        - Card 3: [Employees Who Left] (Format: #,##0 -> Output: 237)
+        - Card 4: [Overall Attrition Rate %] (Format: 0.0% -> Output: 16.1%)
+        - Card 5: [Average Employee Age] (Format: 0.0 -> Output: 36.9)
+Step 7: Build the 6 Analytical Visualizations:
+        1. Clustered Column Chart: X-axis = Department, Y-axis = [Overall Attrition Rate %]
+        2. Clustered Column Chart: X-axis = Gender, Y-axis = [Overall Attrition Rate %]
+        3. Column Chart: X-axis = AgeGroup, Y-axis = [Overall Attrition Rate %]
+        4. Column Chart: X-axis = SalaryBand, Y-axis = [Overall Attrition Rate %]
+        5. Column Chart: X-axis = TenureBand, Y-axis = [Overall Attrition Rate %]
+        6. Donut / Bar Chart: Legend/X-axis = OverTime, Values = [Overall Attrition Rate %]
+Step 8: Add 3 Interactive Slicers:
+        - Slicer 1: Department (Sales, R&D, HR)
+        - Slicer 2: Gender (Male, Female)
+        - Slicer 3: JobRole (All 9 roles)
+Step 9: Corporate Styling & Theme:
+        - Theme: Slate / Navy / Teal Corporate Palette
+        - Title: EMPLOYEE ATTRITION ANALYSIS
+        - Subtitle: HR Workforce Intelligence Dashboard
+        - Author Badge: Sanghmitra Shakya | Roll: 2500321540160 | CSE DS C
+Step 10: Save file as 'Employee_Attrition_Dashboard.pbix'.
+=============================================================================

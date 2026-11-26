@@ -1,0 +1,66 @@
+================================================================================
+ORACLE SQL 19c ENTERPRISE DATABASE - QUERY EXECUTION RESULTS
+Project No: 10 - Employee Attrition & Workforce Retention Analysis
+Candidate Name: Sanghmitra Shakya | Roll No: 2500321540160
+Class & Branch: B.Tech CSE (Data Science) - Section C
+Institution: HCLTech Career Shaper LMS | Academic Year: 2nd-Year B.Tech
+Connected to: Oracle Database 19c Enterprise Edition Release 19.0.0.0.0
+================================================================================
+
+SQL> -- QUERY 1: OVERALL WORKFORCE HEADCOUNT & BASELINE ATTRITION METRICS
+SQL> SELECT COUNT(*) AS TOTAL_EMPLOYEES,
+            SUM(CASE WHEN Attrition = 'No' THEN 1 ELSE 0 END) AS ACTIVE_EMPLOYEES,
+            SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS EMPLOYEES_WHO_LEFT,
+            ROUND(SUM(Attrition_Flag) * 100.0 / COUNT(*), 2) AS ATTRITION_RATE_PCT,
+            ROUND(AVG(Age), 1) AS AVERAGE_EMPLOYEE_AGE
+     FROM EMPLOYEE_ATTRITION;
+
+TOTAL_EMPLOYEES ACTIVE_EMPLOYEES EMPLOYEES_WHO_LEFT ATTRITION_RATE_PCT AVERAGE_EMPLOYEE_AGE
+--------------- ---------------- ------------------ ------------------ --------------------
+           1470             1233                237              16.12                 36.9
+
+SQL> -- QUERY 2: DEPARTMENT-WISE HEADCOUNT & TURNOVER RATE ANALYSIS
+SQL> SELECT Department, COUNT(*) AS TOTAL_EMPLOYEES,
+            SUM(CASE WHEN Attrition = 'No' THEN 1 ELSE 0 END) AS ACTIVE_EMPLOYEES,
+            SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS EMPLOYEES_WHO_LEFT,
+            ROUND(SUM(Attrition_Flag) * 100.0 / COUNT(*), 2) AS ATTRITION_RATE_PCT
+     FROM EMPLOYEE_ATTRITION GROUP BY Department ORDER BY ATTRITION_RATE_PCT DESC;
+
+DEPARTMENT                     TOTAL_EMPLOYEES ACTIVE_EMPLOYEES EMPLOYEES_WHO_LEFT ATTRITION_RATE_PCT
+------------------------------ --------------- ---------------- ------------------ ------------------
+Sales                                    446.0            354.0               92.0              20.63
+Human Resources                           63.0             51.0               12.0              19.05
+Research & Development                   961.0            828.0              133.0              13.84
+
+SQL> -- QUERY 3: TENURE BAND (YEARS AT COMPANY) FLIGHT WINDOW ANALYSIS
+SQL> SELECT TenureBand, COUNT(*) AS TOTAL_EMPLOYEES,
+            SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS EMPLOYEES_WHO_LEFT,
+            ROUND(SUM(Attrition_Flag) * 100.0 / COUNT(*), 2) AS ATTRITION_RATE_PCT
+     FROM EMPLOYEE_ATTRITION GROUP BY TenureBand ORDER BY 1;
+
+TENUREBAND      TOTAL_EMPLOYEES EMPLOYEES_WHO_LEFT ATTRITION_RATE_PCT
+--------------- --------------- ------------------ ------------------
+0-2 Years                 342.0              102.0              29.82
+10+ Years                 246.0               20.0               8.13
+3-5 Years                 434.0               60.0              13.82
+6-10 Years                448.0               55.0              12.28
+
+SQL> -- QUERY 4: OVERTIME BURNOUT MULTIPLIER ANALYSIS
+SQL> SELECT OverTime, COUNT(*) AS TOTAL_EMPLOYEES,
+            SUM(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) AS EMPLOYEES_WHO_LEFT,
+            ROUND(SUM(Attrition_Flag) * 100.0 / COUNT(*), 2) AS ATTRITION_RATE_PCT
+     FROM EMPLOYEE_ATTRITION GROUP BY OverTime ORDER BY ATTRITION_RATE_PCT DESC;
+
+OVERTIME        TOTAL_EMPLOYEES EMPLOYEES_WHO_LEFT ATTRITION_RATE_PCT
+--------------- --------------- ------------------ ------------------
+Yes                       416.0              127.0              30.53
+No                       1054.0              110.0              10.44
+
+SQL> -- QUERY 5: PRODUCTION REPORTING VIEWS VERIFICATION
+SQL> SELECT * FROM VW_ATTRITION_SUMMARY;
+
+TOTAL_EMPLOYEES ACTIVE_EMPLOYEES EMPLOYEES_WHO_LEFT OVERALL_ATTRITION_RATE_PCT AVERAGE_EMPLOYEE_AGE AVERAGE_MONTHLY_INCOME
+--------------- ---------------- ------------------ -------------------------- -------------------- ----------------------
+           1470             1233                237                      16.12                 36.9                6502.93
+
+SQL> Commit complete.
